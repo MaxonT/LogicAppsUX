@@ -1,0 +1,29 @@
+name: PR 9745 designer library tests
+on:
+  push:
+    branches: ['tmp/ci-9745-designer-tests']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify tested PR head
+        run: test "$(git rev-parse HEAD^)" = 3440e220625c2ce239e8f9d2f32af24cd1c20e25
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.x
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v5
+        with:
+          run_install: |
+            - recursive: true
+              args: [--frozen-lockfile, --strict-peer-dependencies]
+      - name: Run designer library tests
+        run: pnpm turbo run test:lib --filter=@microsoft/logic-apps-designer --cache-dir=.turbo
+      - name: Run designer v2 library tests
+        run: pnpm turbo run test:lib --filter=@microsoft/logic-apps-designer-v2 --cache-dir=.turbo

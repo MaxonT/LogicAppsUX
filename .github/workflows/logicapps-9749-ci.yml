@@ -1,0 +1,27 @@
+name: PR 9749 designer UI tests
+on:
+  push:
+    branches: ['tmp/ci-9749-designer-tests']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify tested PR head
+        run: test "$(git rev-parse HEAD^)" = 03a2e8f61e51fec875b875f991f109d36cdc9390
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.x
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v5
+        with:
+          run_install: |
+            - recursive: true
+              args: [--frozen-lockfile, --strict-peer-dependencies]
+      - name: Run designer UI library tests
+        run: pnpm turbo run test:lib --filter=@microsoft/designer-ui --cache-dir=.turbo
